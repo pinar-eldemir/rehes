@@ -1,4 +1,127 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // 0. Quadrilingual Switcher (DE / FR / IT / EN)
+  const applyLanguage = (lang) => {
+    const dict = (window.REHES_I18N && window.REHES_I18N[lang]) || window.REHES_I18N.en;
+    document.documentElement.lang = lang;
+    localStorage.setItem("rehes_lang", lang);
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) {
+        if (key === "spotlightTitle") {
+          el.innerHTML = dict[key].replace("\n", "<br />");
+        } else {
+          el.textContent = dict[key];
+        }
+      }
+    });
+
+    const searchInput = document.getElementById("memberSearch");
+    if (searchInput && dict.searchPlaceholder) {
+      searchInput.placeholder = dict.searchPlaceholder;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+
+    const upper = lang.toUpperCase();
+    const pdfHref = `REHES-Newsletter-Issue-2-2026-${upper}.pdf`;
+    document.querySelectorAll(".nl-pdf-link").forEach((a) => {
+      a.setAttribute("href", pdfHref);
+      if (!a.hasAttribute("data-i18n")) {
+        a.textContent = `PDF (${upper}) ↓`;
+      }
+    });
+    document.querySelectorAll(".nl-web-link").forEach((a) => {
+      a.setAttribute("href", `newsletter-2-2026.html?lang=${lang}`);
+    });
+  };
+
+  const urlLang = new URLSearchParams(window.location.search).get("lang");
+  const savedLang = urlLang || localStorage.getItem("rehes_lang") || "en";
+  if (window.REHES_I18N) {
+    applyLanguage(["de", "fr", "it", "en"].includes(savedLang) ? savedLang : "en");
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+  }
+
+  // 0b. Become a Member Modal
+  const memberModal = document.getElementById("memberModal");
+  const closeMemberModal = document.getElementById("closeMemberModal");
+  const memberForm = document.getElementById("memberForm");
+  const copyBtn = document.getElementById("copyMemberRequest");
+  const copyFeedback = document.getElementById("copyFeedback");
+
+  const openModal = () => {
+    if (memberModal) {
+      memberModal.classList.add("open");
+      if (copyFeedback) copyFeedback.classList.remove("show");
+    }
+  };
+
+  const closeModal = () => {
+    if (memberModal) memberModal.classList.remove("open");
+  };
+
+  document.querySelectorAll(".open-member-modal").forEach((btn) => {
+    btn.addEventListener("click", openModal);
+  });
+  if (closeMemberModal) closeMemberModal.addEventListener("click", closeModal);
+  if (memberModal) {
+    memberModal.addEventListener("click", (e) => {
+      if (e.target === memberModal) closeModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  const buildRequestText = () => {
+    const name = (document.getElementById("mName")?.value || "").trim();
+    const title = (document.getElementById("mTitle")?.value || "").trim();
+    const inst = (document.getElementById("mInst")?.value || "").trim();
+    const url = (document.getElementById("mUrl")?.value || "").trim();
+    const topics = (document.getElementById("mTopics")?.value || "").trim();
+    return [
+      "Dear Pınar,",
+      "",
+      "I would like to become a member of the REHES network (Research on Higher Education and Science in Switzerland).",
+      "",
+      `Name: ${name || "[Your Name]"}`,
+      `Title / Position: ${title || "-"}`,
+      `Institution: ${inst || "[Your Institution]"}`,
+      `Profile / ORCID URL: ${url || "-"}`,
+      `Research Interests: ${topics || "-"}`,
+      "",
+      "Best regards,",
+      name || ""
+    ].join("\n");
+  };
+
+  if (memberForm) {
+    memberForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = (document.getElementById("mName")?.value || "").trim();
+      const subject = encodeURIComponent(`REHES Membership Request — ${name}`);
+      const body = encodeURIComponent(buildRequestText());
+      window.location.href = `mailto:pinar.eldemir@usi.ch?subject=${subject}&body=${body}`;
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const text = buildRequestText();
+      try {
+        await navigator.clipboard.writeText(text);
+        if (copyFeedback) copyFeedback.classList.add("show");
+      } catch {
+        window.prompt("Copy your membership request:", text);
+      }
+    });
+  }
+
   // Mobile menu toggle
   const menuBtn = document.getElementById("mobileMenuBtn");
   const mainNav = document.getElementById("mainNav");
