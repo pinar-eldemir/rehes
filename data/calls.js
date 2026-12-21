@@ -1,7 +1,7 @@
 // Auto-generated from data/calls.json by scripts/rehes_calls_agent.py
 window.REHES_CALLS = {
-  "lastUpdated": "2026-12-15",
-  "agentStatus": "Active · Updated 2026-12-15 (Mondays 07:00 CET)",
+  "lastUpdated": "2026-12-21",
+  "agentStatus": "Active · Updated 2026-12-21 (Mondays 07:00 CET)",
   "items": [
     {
       "id": "pos-ch-hsg-optime",
